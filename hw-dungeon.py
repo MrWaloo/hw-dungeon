@@ -64,6 +64,8 @@ def get_locations(window_region, template_path) -> Location:
 #-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*
 
 def read_dungeon_level(window_region):
+	if not options["with-tesseract"]:
+		return "*not readable*"
 	location = get_locations(window_region, 'screenshots/Text Clear Dungeon level.png')
 	if location.pts:
 		# Randomly select a position among the matches
@@ -204,19 +206,18 @@ while True:
 		door_priority = door_found is not None and (battles - door_found) % 10 == 0
 		if (not door_priority or is_activated) and wait_for_stable_image(window_region, door_battle, 3):
 			level_log = ""
-			if options["with-tesseract"]:
-				if (level := read_dungeon_level(window_region)) != "*not readable*":
-					if last_level == 0:
-						last_level = int(level)
-						level += "?"
-					elif int(level) == last_level:
-						#last_level = int(level) # useless
-						level = str(last_level + 1) if inc_level_once else "less than " + str(last_level + 1)
-					else:
-						last_level = int(level)
-						level = str(int(level) + 1)
-						inc_level_once = True
-					level_log = f"level: {level} "
+			if (level := read_dungeon_level(window_region)) != "*not readable*":
+				if last_level == 0:
+					last_level = int(level)
+					level += "?"
+				elif int(level) == last_level:
+					#last_level = int(level) # useless
+					level = str(last_level + 1) if inc_level_once else "less than " + str(last_level + 1)
+				else:
+					last_level = int(level)
+					level = str(int(level) + 1)
+					inc_level_once = True
+				level_log = f"level: {level} "
 			round_heros = find_one_image(window_region, f"screenshots/Door Heros.png") is not None
 			click_position(find_one_image(window_region, door_battle))
 			team_type = "heros" if round_heros else "titans"
